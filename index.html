@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pranzo di Natale — 25 Dicembre 2026</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (Editoriale di lusso) e Montserrat (Pulito e moderno) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Librerie per generare e scaricare il menù in PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Montserrat', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: '#FBF9F5',
+                        forest: '#162820',
+                        burgundy: '#8B1E24',
+                        gold: '#B6944D',
+                        charcoal: '#242422',
+                        muted: '#6E6D68',
+                        line: '#E2DDD3'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Reset e fluidità mobile */
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #FBF9F5;
+            color: #242422;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Texture carta cotone ultra-leggera */
+        .paper-texture {
+            background-image: radial-gradient(rgba(182, 148, 77, 0.08) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+
+        /* Animazione Bottom Sheet per mobile / Modale centrata su desktop */
+        @keyframes sheetUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0.6;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.97) translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .backdrop-active {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        .sheet-active {
+            animation: sheetUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @media (min-width: 640px) {
+            .sheet-active {
+                animation: modalPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            }
+        }
+
+        /* Nascondi scrollbar orizzontale sui tab */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Neve delicata e leggera (non disturba la lettura) */
+        .snow-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            overflow: hidden;
+        }
+        /* Neve accumulata fissa sul bordo inferiore dello schermo */
+        .snow-pile {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 44px;
+            pointer-events: none;
+            z-index: 35;
+        }
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: #5B9BD5;
+            opacity: 0.65;
+            user-select: none;
+            animation: snowfall linear infinite;
+        }
+        .snowflake.red {
+            color: #3B82C4;
+            opacity: 0.55;
+        }
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10px) translateX(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(50vh) translateX(12px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(105vh) translateX(-8px) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body class="paper-texture min-h-screen flex flex-col">
+
+    <!-- Fiocchi di neve decorativi -->
+    <div id="snow-layer" class="snow-container" aria-hidden="true"></div>
+
+    <!-- Cornice superiore rosso Natale -->
+    <div class="h-2.5 w-full bg-gradient-to-r from-burgundy via-[#A6262C] to-burgundy"></div>
+
+    <!-- Header Editoriale Centrato con Cappellino di Babbo Natale -->
+    <header class="w-full max-w-xl mx-auto px-6 pt-8 pb-6 text-center">
+        <div class="flex items-center justify-center gap-3 mb-3">
+            <span class="h-px w-10 bg-burgundy/30"></span>
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+                <!-- Cappello rosso -->
+                <path d="M12 40C14 22 28 12 44 16C48 17 52 22 54 27C49 23 43 22 39 24C43 29 46 35 46 40H12Z" fill="#8B1E24"/>
+                <!-- Ombra leggera cappello -->
+                <path d="M12 40C14 22 28 12 44 16C40 16 32 20 26 30C22 35 20 40 20 40H12Z" fill="#6E151A" fill-opacity="0.35"/>
+                <!-- Pompon -->
+                <circle cx="55" cy="29" r="5" fill="#FFFFFF" stroke="#E2DDD3" stroke-width="1.5"/>
+                <!-- Bordo bianco pelliccia -->
+                <rect x="9" y="38" width="40" height="9" rx="4.5" fill="#FFFFFF" stroke="#E2DDD3" stroke-width="1.5"/>
+                <!-- Stellina dorata -->
+                <path d="M26 23L27 26L30 27L27 28L26 31L25 28L22 27L25 26L26 23Z" fill="#B6944D"/>
+            </svg>
+            <span class="h-px w-10 bg-burgundy/30"></span>
+        </div>
+
+        <h1 class="font-serif text-[52px] sm:text-7xl font-semibold tracking-tight text-burgundy leading-[1.02] mb-2">
+            Pranzo di Natale
+        </h1>
+        <p class="font-serif italic text-xl sm:text-2xl text-burgundy/80">
+            Edizione della Tradizione
+        </p>
+
+        <!-- Rametto di agrifoglio minimalista -->
+        <div class="flex items-center justify-center gap-1.5 mt-4" aria-hidden="true">
+            <svg width="22" height="14" viewBox="0 0 24 16" fill="none">
+                <path d="M12 8C8 2 2 2 1 8C2 14 8 14 12 8Z" fill="#162820" fill-opacity="0.85"/>
+                <path d="M12 8C16 2 22 2 23 8C22 14 16 14 12 8Z" fill="#162820" fill-opacity="0.85"/>
+                <circle cx="12" cy="8" r="2.6" fill="#8B1E24"/>
+                <circle cx="10.2" cy="10.2" r="2" fill="#A6262C"/>
+                <circle cx="13.8" cy="10.2" r="2" fill="#8B1E24"/>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Navigazione Filtri Minimal (stile tab sottolineati) -->
+    <nav id="filter-nav" class="sticky top-0 z-20 bg-ivory/95 backdrop-blur-md border-y border-burgundy/20 w-full transition-opacity duration-200">
+        <div class="max-w-xl mx-auto px-4 flex items-center justify-start sm:justify-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
+            <button onclick="filterMenu('tutti')" data-filter="tutti"
+                class="filter-tab py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase border-b-2 border-burgundy text-burgundy transition-colors whitespace-nowrap">
+                Tutti
+            </button>
+            <button onclick="filterMenu('aperitivo')" data-filter="aperitivo"
+                class="filter-tab py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase border-b-2 border-transparent text-muted hover:text-burgundy transition-colors whitespace-nowrap">
+                Aperitivo
+            </button>
+            <button onclick="filterMenu('antipasti')" data-filter="antipasti"
+                class="filter-tab py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase border-b-2 border-transparent text-muted hover:text-burgundy transition-colors whitespace-nowrap">
+                Antipasti
+            </button>
+            <button onclick="filterMenu('primi')" data-filter="primi"
+                class="filter-tab py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase border-b-2 border-transparent text-muted hover:text-burgundy transition-colors whitespace-nowrap">
+                Primi
+            </button>
+            <button onclick="filterMenu('secondi')" data-filter="secondi"
+                class="filter-tab py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase border-b-2 border-transparent text-muted hover:text-burgundy transition-colors whitespace-nowrap">
+                Secondi
+            </button>
+            <button onclick="filterMenu('dolci')" data-filter="dolci"
+                class="filter-tab py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase border-b-2 border-transparent text-muted hover:text-burgundy transition-colors whitespace-nowrap">
+                Dolci e frutta
+            </button>
+        </div>
+    </nav>
+
+    <!-- Contenitore Principale del Menù -->
+    <main class="flex-grow w-full max-w-xl mx-auto px-6 py-8 sm:py-10">
+        <p class="text-center font-sans text-[10px] font-medium tracking-[0.18em] uppercase text-burgundy/70 mb-8">
+            Seleziona una portata per i dettagli
+        </p>
+
+        <div id="menu-list" class="divide-y divide-burgundy/15 border-y border-burgundy/20">
+            <!-- Generato dinamicamente via JavaScript -->
+        </div>
+    </main>
+
+    <!-- Footer compatto con auguri e firma (senza spazio bianco in eccesso) -->
+    <footer class="w-full max-w-xl mx-auto px-6 pt-6 pb-14 text-center relative z-10">
+        <button id="btn-download-pdf" onclick="downloadMenuPDF()" class="mb-6 inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-[#6E151A] text-ivory font-sans text-[11px] font-medium tracking-[0.2em] uppercase px-6 py-3.5 rounded-full shadow-md transition-all active:scale-95">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Scarica menù in PDF</span>
+        </button>
+
+        <p class="font-serif italic text-3xl text-burgundy leading-tight">
+            Buon Natale
+        </p>
+        <p class="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-muted mt-1">
+            Gabriele Musolino
+        </p>
+    </footer>
+
+    <!-- Contenitore temporaneo per la generazione del PDF A4 (dietro la pagina, non fuori schermo per compatibilità mobile) -->
+    <div id="pdf-template-wrapper" class="fixed top-0 left-0 w-[210mm] opacity-0 pointer-events-none -z-50 overflow-hidden" aria-hidden="true">
+        <article id="pdf-menu-sheet" class="paper-texture w-[210mm] min-h-[297mm] border border-burgundy/20 flex flex-col justify-between bg-ivory">
+            <div class="h-2.5 w-full bg-gradient-to-r from-burgundy via-[#A6262C] to-burgundy"></div>
+            <div class="flex-grow flex flex-col justify-between px-14 py-11">
+                <header class="text-center mb-6">
+                    <div class="flex items-center justify-center gap-3 mb-2">
+                        <span class="h-px w-10 bg-burgundy/30"></span>
+                        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 40C14 22 28 12 44 16C48 17 52 22 54 27C49 23 43 22 39 24C43 29 46 35 46 40H12Z" fill="#8B1E24"/>
+                            <path d="M12 40C14 22 28 12 44 16C40 16 32 20 26 30C22 35 20 40 20 40H12Z" fill="#6E151A" fill-opacity="0.35"/>
+                            <circle cx="55" cy="29" r="5" fill="#FFFFFF" stroke="#E2DDD3" stroke-width="1.5"/>
+                            <rect x="9" y="38" width="40" height="9" rx="4.5" fill="#FFFFFF" stroke="#E2DDD3" stroke-width="1.5"/>
+                            <path d="M26 23L27 26L30 27L27 28L26 31L25 28L22 27L25 26L26 23Z" fill="#B6944D"/>
+                        </svg>
+                        <span class="h-px w-10 bg-burgundy/30"></span>
+                    </div>
+                    <h1 class="font-serif text-6xl font-semibold tracking-tight text-burgundy leading-none mb-1.5">
+                        Pranzo di Natale
+                    </h1>
+                    <p class="font-serif italic text-xl text-burgundy/80">
+                        Edizione della Tradizione · 25 Dicembre 2026
+                    </p>
+                </header>
+                <div id="pdf-menu-content" class="space-y-5 flex-grow text-center"></div>
+                <footer class="mt-8 pt-4 border-t border-burgundy/20 text-center">
+                    <p class="font-serif italic text-3xl text-burgundy leading-tight">Buon Natale</p>
+                    <p class="font-sans text-[10px] font-medium tracking-[0.22em] uppercase text-muted mt-1">Gabriele Musolino</p>
+                </footer>
+            </div>
+            <div class="h-2.5 w-full bg-gradient-to-r from-burgundy via-[#A6262C] to-burgundy"></div>
+        </article>
+    </div>
+
+    <!-- Cumulo di neve soffice sul bordo inferiore dello schermo (ben visibile ma non copre i pulsanti) -->
+    <div class="snow-pile" aria-hidden="true">
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none" class="w-full h-full drop-shadow-[0_-4px_8px_rgba(71,98,125,0.22)]">
+            <defs>
+                <linearGradient id="snowGradBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#D7E6F5"/>
+                    <stop offset="100%" stop-color="#BFD6EC"/>
+                </linearGradient>
+                <linearGradient id="snowGradFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#F2F7FC"/>
+                    <stop offset="100%" stop-color="#DCE8F4"/>
+                </linearGradient>
+            </defs>
+            <path d="M0,28 C120,8 240,42 360,20 C480,2 600,38 720,22 C840,8 960,40 1080,18 C1200,4 1320,34 1440,16 L1440,60 L0,60 Z" fill="url(#snowGradBack)"/>
+            <path d="M0,36 C160,18 320,48 480,28 C640,12 800,44 960,30 C1120,16 1280,44 1440,26 L1440,60 L0,60 Z" fill="url(#snowGradFront)" stroke="#B7CFE6" stroke-width="1.5"/>
+        </svg>
+    </div>
+
+    <!-- Drawer / Bottom Sheet (Mobile) & Modale (Desktop) -->
+    <div id="dish-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-forest/50 backdrop-blur-[2px]" onclick="closeModalOnBackdrop(event)">
+        <div id="modal-panel" class="bg-ivory w-full sm:max-w-md rounded-t-[28px] sm:rounded-2xl shadow-2xl border-t sm:border border-burgundy/20 overflow-hidden flex flex-col max-h-[88vh]">
+            
+            <!-- Maniglia decorativa visibile solo su mobile -->
+            <div class="sm:hidden w-full flex justify-center pt-3 pb-1">
+                <div class="w-10 h-1 rounded-full bg-burgundy/25"></div>
+            </div>
+
+            <!-- Header Modale -->
+            <div class="px-6 pt-5 pb-4 flex items-start justify-between gap-4 border-b border-burgundy/15">
+                <div>
+                    <span id="modal-number" class="font-sans text-[10px] font-semibold tracking-[0.25em] uppercase text-burgundy block mb-1"></span>
+                    <h2 id="modal-title" class="font-serif text-3xl sm:text-4xl font-medium text-forest leading-tight"></h2>
+                </div>
+                <button onclick="closeModal()" aria-label="Chiudi" class="w-9 h-9 rounded-full border border-burgundy/25 flex items-center justify-center text-burgundy hover:bg-burgundy hover:text-ivory transition-colors shrink-0">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Corpo Scorrevole -->
+            <div class="px-6 py-6 overflow-y-auto space-y-6">
+                <p id="modal-description" class="font-serif text-lg sm:text-xl leading-relaxed text-charcoal/90 italic"></p>
+
+                <!-- Ingredienti -->
+                <div>
+                    <h3 class="font-sans text-[10px] font-semibold tracking-[0.25em] uppercase text-burgundy mb-3 pb-1.5 border-b border-burgundy/15">
+                        Ingredienti
+                    </h3>
+                    <ul id="modal-ingredients" class="grid grid-cols-1 gap-2">
+                        <!-- Lista pulita -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Pulsante Chiudi in basso (comodo per il pollice e sempre sopra la neve) -->
+            <div class="p-4 sm:px-6 bg-ivory border-t border-burgundy/15 relative z-10">
+                <button onclick="closeModal()" class="w-full bg-burgundy hover:bg-[#6E151A] text-ivory font-sans text-[11px] font-medium tracking-[0.25em] uppercase py-3.5 rounded-full transition-colors active:scale-[0.99] shadow-sm">
+                    Torna al Menù
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dati del menù completi
+        const menuItems = [
+            // APERITIVO
+            {
+                id: 1,
+                number: "01 · Aperitivo",
+                title: "Spritz di Natale",
+                category: "aperitivo",
+                shortDesc: "Un brindisi festoso e frizzante per aprire il pranzo di Natale.",
+                fullDesc: "Il modo migliore per iniziare insieme le feste: uno Spritz in versione natalizia, fresco, brillante e perfetto per brindare in compagnia prima degli antipasti.",
+                ingredients: [
+                    "Aperitivo delle feste"
+                ]
+            },
+
+            // ANTIPASTI
+            {
+                id: 2,
+                number: "02 · Antipasto",
+                title: "Alberelli di Natale, con Golfetta di Lavezzola e granella di Parmigiano Reggiano",
+                category: "antipasti",
+                shortDesc: "Un boccone scenografico e delicato per iniziare la festa con gusto.",
+                fullDesc: "Un antipasto fresco e irresistibile che porta subito l'atmosfera natalizia in tavola: la morbidezza pregiata della Golfetta di Lavezzola incontra il carattere sapido del Parmigiano Reggiano in granella.",
+                ingredients: [
+                    "Golfetta",
+                    "Parmigiano Reggiano"
+                ]
+            },
+            {
+                id: 3,
+                number: "03 · Antipasto",
+                title: "Stelline farcite, prosciutto cotto e Asiago dell’Altopiano",
+                category: "antipasti",
+                shortDesc: "Piccole stelle dorate dal cuore morbido e filante.",
+                fullDesc: "Un classico intramontabile vestito a festa: delicate stelline pronte a sciogliersi in bocca grazie all'abbraccio tra il prosciutto cotto e il sapore dolce e alpino dell'Asiago dell'Altopiano.",
+                ingredients: [
+                    "Prosciutto cotto",
+                    "Asiago"
+                ]
+            },
+            {
+                id: 4,
+                number: "04 · Antipasto",
+                title: "Grissini golosi, con panscèta, lart e giuggiolena",
+                category: "antipasti",
+                shortDesc: "Croccantezza saporita tra tradizione contadina e semi tostati.",
+                fullDesc: "Uno sfizio croccante e profumato che mette d'accordo tutti: la sapidità avvolgente di pancetta e lardo viene esaltata dalla nota tostata e aromatica dei semi di sesamo.",
+                ingredients: [
+                    "Pancetta",
+                    "Lardo",
+                    "Semi di sesamo"
+                ]
+            },
+            {
+                id: 5,
+                number: "05 · Antipasto",
+                title: "Vol-au-vant, con puzzone, fóng e cipolLove",
+                category: "antipasti",
+                shortDesc: "Cestini friabili di pasta sfoglia dal ripieno cremoso di bosco e nota agrodolce.",
+                fullDesc: "Piccoli scrigni di sfoglia dorata che racchiudono una crema calda e vellutata, dove la personalità decisa del Taleggio si sposa con il profumo intenso dei funghi e la dolcezza avvolgente delle cipolle caramellate.",
+                ingredients: [
+                    "Taleggio",
+                    "Funghi",
+                    "Cipolle caramellate"
+                ]
+            },
+            {
+                id: 6,
+                number: "06 · Antipasto",
+                title: "Cestini dorati, con gratin di cozze",
+                category: "antipasti",
+                shortDesc: "Sfoglia croccante con un cuore profumato di mare.",
+                fullDesc: "Un incontro elegante tra terra e mare: friabili cestini di pasta sfoglia accolgono un gustoso gratin di cozze, perfetto per regalare una nota sapida e raffinata all'inizio del pranzo.",
+                ingredients: [
+                    "Sfoglia",
+                    "Cozze"
+                ]
+            },
+            {
+                id: 7,
+                number: "07 · Antipasto",
+                title: "Tartine “Caipirinha” delle feste, maionese al lime e cachaça, spicchi di arancia e alici",
+                category: "antipasti",
+                shortDesc: "Un tocco esotico, agrumato e vivace sulla tavola di Natale.",
+                fullDesc: "L'antipasto più originale del menù: la freschezza agrumata della maionese al lime e cachaça e degli spicchi di arancia crea un contrasto sorprendente e irresistibile con il carattere deciso delle alici.",
+                ingredients: [
+                    "Maionese con lime e cachaça (Caipirinha)",
+                    "Arancia",
+                    "Alici"
+                ]
+            },
+            {
+                id: 8,
+                number: "08 · Antipasto",
+                title: "Pagnottone di Babbo Natale",
+                category: "antipasti",
+                shortDesc: "Il grande classico delle feste dal ripieno segreto.",
+                fullDesc: "Preparato con amore e custodito gelosamente fino al momento dell'assaggio: un soffice pagnottone natalizio tutto da scoprire, fetta dopo fetta.",
+                ingredients: [
+                    "Ingredienti a sorpresa"
+                ]
+            },
+
+            // PRIMI
+            {
+                id: 9,
+                number: "09 · Primo Piatto",
+                title: "Millevoglie “Sinfonia d’Inverno”",
+                category: "primi",
+                shortDesc: "Lasagna classica ricca e avvolgente della tradizione.",
+                fullDesc: "Una vera sinfonia di sapori invernali: strati generosi di pasta per lasagne si alternano a un ragù ricco di manzo, maiale e salsiccia, besciamella vellutata e abbondante Parmigiano gratinato.",
+                ingredients: [
+                    "Ragù di manzo, maiale e salsiccia",
+                    "Parmigiano",
+                    "Besciamella",
+                    "Pasta per lasagne"
+                ]
+            },
+            {
+                id: 10,
+                number: "10 · Primo Piatto",
+                title: "Vincisgrassi del Grinch",
+                category: "primi",
+                shortDesc: "Lasagne verdi al pesto, cremose e profumate.",
+                fullDesc: "Un primo piatto che farebbe sorridere anche il Grinch: sfoglie di pasta per lasagne abbracciano la freschezza aromatica del pesto, resa ancora più morbida dalla ricotta e dalla besciamella.",
+                ingredients: [
+                    "Pesto",
+                    "Besciamella",
+                    "Ricotta",
+                    "Pasta per lasagne"
+                ]
+            },
+
+            // SECONDI
+            {
+                id: 11,
+                number: "11 · Secondo Piatto",
+                title: "Bombone degli Elfi",
+                category: "secondi",
+                shortDesc: "Pollo ripieno saporito e dorato a cottura lenta.",
+                fullDesc: "Un secondo piatto ricco e generoso pensato per stupire tutta la tavola: pollo tenerissimo farcito con un ripieno gustoso di carne macinata di maiale, Parmigiano e pangrattato.",
+                ingredients: [
+                    "Pollo ripieno",
+                    "Carne macinata di maiale",
+                    "Parmigiano",
+                    "Pangrattato"
+                ]
+            },
+            {
+                id: 12,
+                number: "12 · Secondo Piatto",
+                title: "Tronchetto delle feste, accompagnato da vellutata di ceci",
+                category: "secondi",
+                shortDesc: "Polpettone ricco delle feste con speck, prosciutto cotto e spinaci.",
+                fullDesc: "Un tronchetto salato dal cuore irresistibile: carne trita mista arricchita con speck, prosciutto cotto, spinaci, Parmigiano e formaggi filanti, servito con una morbida vellutata di ceci.",
+                ingredients: [
+                    "Polpettone di carne trita mista",
+                    "Speck",
+                    "Prosciutto cotto",
+                    "Spinaci",
+                    "Parmigiano",
+                    "Formaggi"
+                ]
+            },
+
+            // DOLCI E FRUTTA
+            {
+                id: 13,
+                number: "13 · Dolce",
+                title: "Pupazzo di neve sciolto",
+                category: "dolci",
+                shortDesc: "Fresco sorbetto al limone per chiudere in leggerezza.",
+                fullDesc: "Quando il pranzo entra nel vivo, un tocco di freschezza agrumata e dissetante è l'ideale per rinfrescare il palato con un pizzico di ironia natalizia.",
+                ingredients: [
+                    "Sorbetto al limone"
+                ]
+            },
+            {
+                id: 14,
+                number: "14 · Dolce",
+                title: "Salame di Rudolph",
+                category: "dolci",
+                shortDesc: "Il classico salame di cioccolato fondente, cacao e biscotti.",
+                fullDesc: "Il dolce preferito da grandi e piccini in versione natalizia: tutta la golosità intensa del cioccolato fondente e del cacao unita alla croccantezza dei biscotti spezzettati.",
+                ingredients: [
+                    "Cioccolato fondente",
+                    "Cacao",
+                    "Biscotti"
+                ]
+            },
+            {
+                id: 15,
+                number: "15 · Dolce",
+                title: "Pandoro o Panettone",
+                category: "dolci",
+                shortDesc: "I grandi classici della tradizione natalizia italiana.",
+                fullDesc: "Immancabili sulla tavola delle feste: soffici e profumati, perfetti da gustare insieme al brindisi finale scegliendo il proprio preferito tra Pandoro e Panettone.",
+                ingredients: [
+                    "Pandoro",
+                    "Panettone"
+                ]
+            },
+            {
+                id: 16,
+                number: "16 · Frutta",
+                title: "Frutta fresca e secca",
+                category: "dolci",
+                shortDesc: "Un finale naturale e tradizionale tra colori di stagione e frutta secca.",
+                fullDesc: "Per chiudere il pranzo con la semplicità e la tradizione delle feste, una selezione di frutta fresca di stagione e frutta secca da condividere in tavola.",
+                ingredients: [
+                    "Frutta fresca di stagione",
+                    "Frutta secca"
+                ]
+            }
+        ];
+
+        // Render della lista editoriale
+        function renderMenu(filter = 'tutti') {
+            const list = document.getElementById('menu-list');
+            list.innerHTML = '';
+
+            const filtered = filter === 'tutti'
+                ? menuItems
+                : menuItems.filter(item => item.category === filter);
+
+            filtered.forEach(item => {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = "w-full text-left py-7 sm:py-8 group flex items-start justify-between gap-5 transition-opacity active:opacity-60 focus:outline-none";
+                row.onclick = () => openModal(item.id);
+
+                row.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <span class="font-sans text-[10px] font-semibold tracking-[0.22em] uppercase text-burgundy block mb-2">
+                            ${item.number}
+                        </span>
+                        <h2 class="font-serif text-3xl sm:text-[34px] font-medium text-forest group-hover:text-burgundy transition-colors leading-[1.1] mb-2">
+                            ${item.title}
+                        </h2>
+                        <p class="font-sans text-xs sm:text-sm font-light text-muted leading-relaxed">
+                            ${item.shortDesc}
+                        </p>
+                    </div>
+                    <div class="pt-7 shrink-0 text-burgundy/70 group-hover:text-burgundy group-hover:translate-x-1 transition-all">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M13 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        // Gestione tab di filtro
+        function filterMenu(category) {
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                if (tab.dataset.filter === category) {
+                    tab.className = "filter-tab py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase border-b-2 border-burgundy text-burgundy transition-colors whitespace-nowrap";
+                } else {
+                    tab.className = "filter-tab py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase border-b-2 border-transparent text-muted hover:text-burgundy transition-colors whitespace-nowrap";
+                }
+            });
+            renderMenu(category);
+        }
+
+        // Apertura scheda piatto
+        function openModal(id) {
+            const item = menuItems.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-number').textContent = item.number;
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-description').textContent = item.fullDesc;
+
+            const ingList = document.getElementById('modal-ingredients');
+            ingList.innerHTML = '';
+            item.ingredients.forEach(ing => {
+                const li = document.createElement('li');
+                li.className = "flex items-center gap-3 font-sans text-xs sm:text-sm text-charcoal/90 font-light";
+                li.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-burgundy/75 shrink-0"></span><span>${ing}</span>`;
+                ingList.appendChild(li);
+            });
+
+            const modal = document.getElementById('dish-modal');
+            const panel = document.getElementById('modal-panel');
+            const filterNav = document.getElementById('filter-nav');
+            if (filterNav) {
+                filterNav.classList.add('opacity-0', 'pointer-events-none');
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex', 'backdrop-active');
+            panel.classList.add('sheet-active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Chiusura scheda piatto
+        function closeModal() {
+            const modal = document.getElementById('dish-modal');
+            const panel = document.getElementById('modal-panel');
+            const filterNav = document.getElementById('filter-nav');
+            if (filterNav) {
+                filterNav.classList.remove('opacity-0', 'pointer-events-none');
+            }
+            modal.classList.add('hidden');
+            modal.classList.remove('flex', 'backdrop-active');
+            panel.classList.remove('sheet-active');
+            document.body.style.overflow = '';
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target.id === 'dish-modal') {
+                closeModal();
+            }
+        }
+
+        // Genera fiocchi di neve leggeri ed eleganti
+        function initSnow() {
+            const container = document.getElementById('snow-layer');
+            if (!container) return;
+            const glyphs = ['❄', '❅', '·'];
+            const count = 16;
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('span');
+                flake.className = i % 4 === 0 ? 'snowflake red' : 'snowflake';
+                flake.textContent = glyphs[i % glyphs.length];
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                flake.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                flake.style.animationDelay = (Math.random() * -15) + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        window.onload = function() {
+            renderMenu('tutti');
+            initSnow();
+        };
+
+        // Genera dinamicamente le sezioni del menù dentro il template A4 e scarica il PDF
+        async function downloadMenuPDF() {
+            const btn = document.getElementById('btn-download-pdf');
+            const label = btn.querySelector('span');
+            const originalText = label.textContent;
+
+            try {
+                label.textContent = 'Generazione PDF...';
+                btn.disabled = true;
+
+                // Popola il contenuto del foglio A4 con tutte le categorie
+                const contentEl = document.getElementById('pdf-menu-content');
+                const sections = [
+                    { key: 'aperitivo', title: 'Aperitivo' },
+                    { key: 'antipasti', title: 'Antipasti' },
+                    { key: 'primi', title: 'Primi Piatti' },
+                    { key: 'secondi', title: 'Secondi Piatti' },
+                    { key: 'dolci', title: 'Dolci e Frutta' }
+                ];
+
+                contentEl.innerHTML = sections.map(sec => {
+                    const items = menuItems.filter(i => i.category === sec.key);
+                    const itemsHtml = items.map(item => `
+                        <div>
+                            <h3 class="font-serif text-[20px] font-semibold text-forest leading-tight">${item.title}</h3>
+                            <p class="font-sans text-[10px] font-light text-muted mt-0.5">${item.ingredients.join(' · ')}</p>
+                        </div>
+                    `).join('');
+                    return `
+                        <section>
+                            <h2 class="font-sans text-[10px] font-semibold tracking-[0.28em] uppercase text-burgundy mb-2.5 flex items-center justify-center gap-3">
+                                <span class="h-px w-8 bg-burgundy/30"></span>
+                                ${sec.title}
+                                <span class="h-px w-8 bg-burgundy/30"></span>
+                            </h2>
+                            <div class="grid grid-cols-1 gap-2">${itemsHtml}</div>
+                        </section>
+                    `;
+                }).join('');
+
+                await document.fonts.ready;
+                const sheet = document.getElementById('pdf-menu-sheet');
+                const wrapper = document.getElementById('pdf-template-wrapper');
+
+                // Rende temporaneamente visibile l'elemento solo per la cattura su Android/iPhone
+                wrapper.style.opacity = '1';
+                wrapper.style.zIndex = '-1';
+
+                const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+                const canvas = await html2canvas(sheet, {
+                    scale: isMobile ? 1.5 : 2,
+                    useCORS: true,
+                    backgroundColor: '#FBF9F5',
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: sheet.scrollWidth
+                });
+
+                wrapper.style.opacity = '0';
+                wrapper.style.zIndex = '-50';
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.92);
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+
+                // Salvataggio compatibile con iPhone Safari, Android e Desktop
+                const pdfBlob = pdf.output('blob');
+                const blobUrl = URL.createObjectURL(pdfBlob);
+
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = 'menu_di_natale.pdf';
+                link.target = '_blank';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+            } catch (err) {
+                console.error('Errore generazione PDF:', err);
+                const wrapper = document.getElementById('pdf-template-wrapper');
+                if (wrapper) {
+                    wrapper.style.opacity = '0';
+                    wrapper.style.zIndex = '-50';
+                }
+                // Fallback universale: apre la schermata di stampa / Salva come PDF del telefono
+                window.print();
+            } finally {
+                setTimeout(() => {
+                    label.textContent = originalText;
+                    btn.disabled = false;
+                }, 900);
+            }
+        }
+    </script>
+</body>
+</html>
